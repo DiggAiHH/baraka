@@ -1,0 +1,38 @@
+id: smart-home-heating
+name: Smart-Home Heizung
+type: smart-home
+region: DE
+description: Smarte Heizungssteuerung mit Thermostaten, Gateway und Schaltschranknaehe.
+startDate: "2026-07-01"
+budget: 850
+tags: [smart-home, heizung, elektrik]
+components:
+  - id: thermostat
+    name: Matter Heizkoerperthermostat
+    material: Elektronik
+    quantity: 8
+    unit: pcs
+    supplier: Reichelt
+    unitPrice: 42
+  - id: gateway
+    name: Smart-Home Gateway
+    material: Elektronik
+    quantity: 1
+    unit: pcs
+    supplier: Reichelt
+    unitPrice: 119
+workSteps:
+  - id: rooms
+    title: Raeume und Ventile erfassen
+    phase: Plan
+    durationDays: 1
+    dependsOn: []
+  - id: install
+    title: Thermostate montieren
+    phase: Build
+    durationDays: 1
+    dependsOn: [rooms]
+tools:
+  - id: pliers
+    name: Wasserpumpenzange
+    status: available

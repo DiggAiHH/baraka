@@ -1,0 +1,41 @@
+id: outdoor-kitchen-larch
+name: Outdoor-Kueche Laerche
+type: garden
+region: DE
+description: Mobile Outdoor-Kueche aus Laerchenholz mit Arbeitsplatte, Wasserkanister und Stauraum.
+startDate: "2026-06-15"
+budget: 1200
+tags: [outdoor, holz, wasser]
+components:
+  - id: larch-board
+    name: Laerchenbohle
+    material: Laerche 28mm
+    quantity: 12
+    unit: pcs
+    dimensions: { lengthMm: 1800, widthMm: 140, thicknessMm: 28 }
+    supplier: Holzhandel Nord
+    unitPrice: 18
+    tags: [sheet-good]
+  - id: stainless-top
+    name: Edelstahl-Arbeitsplatte
+    material: Edelstahl
+    quantity: 1
+    unit: pcs
+    dimensions: { lengthMm: 1800, widthMm: 650, thicknessMm: 1 }
+    supplier: Metallshop
+    unitPrice: 260
+workSteps:
+  - id: measure
+    title: Stellplatz und Hoehe festlegen
+    phase: Idea
+    durationDays: 1
+    dependsOn: []
+  - id: frame
+    title: Rahmen bauen
+    phase: Build
+    durationDays: 3
+    dependsOn: [measure]
+tools:
+  - id: saw
+    name: Kappsaege
+    status: available

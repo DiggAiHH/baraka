@@ -1,0 +1,43 @@
+id: workshop-shelf-system
+name: Werkstatt-Regalsystem
+type: furniture
+region: DE
+description: Wandhohes Regalsystem aus Multiplexplatten mit hoher Last und Wandankern.
+startDate: "2026-06-01"
+budget: 650
+tags: [werkstatt, holz, last]
+dimensions: { lengthMm: 2400, widthMm: 500, thicknessMm: 18 }
+components:
+  - id: side-panel
+    name: Seitenteil
+    material: Birke Multiplex 18mm
+    quantity: 2
+    unit: pcs
+    dimensions: { lengthMm: 2000, widthMm: 500, thicknessMm: 18 }
+    supplier: Bauhaus
+    unitPrice: 38
+    tags: [sheet-good]
+  - id: shelf
+    name: Regalboden
+    material: Birke Multiplex 18mm
+    quantity: 4
+    unit: pcs
+    dimensions: { lengthMm: 1160, widthMm: 500, thicknessMm: 18 }
+    supplier: Bauhaus
+    unitPrice: 26
+    tags: [sheet-good]
+workSteps:
+  - id: measure
+    title: Aufmass nehmen
+    phase: Idea
+    durationDays: 1
+    dependsOn: []
+  - id: cut
+    title: Platten zuschneiden
+    phase: Build
+    durationDays: 2
+    dependsOn: [measure]
+tools:
+  - id: track-saw
+    name: Fuehrungssaege
+    status: available
