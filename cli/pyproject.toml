@@ -1,0 +1,49 @@
+# BARAKA CLI - pipx-installable entry point.
+# Stdlib only by policy. Adding a dependency requires INTERFACES.md amendment.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "baraka-cli"
+version = "0.3.0"
+description = "BARAKA CLI - DIY-Projekte ohne Doppelarbeit"
+readme = "../README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Mohammad Nasser Abbadi" }]
+keywords = ["diy", "project-management", "markdown", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business",
+    "Natural Language :: German",
+]
+# Stdlib only - this list MUST stay empty. See INTERFACES.md sec 6 check 3.
+dependencies = []
+
+[project.scripts]
+baraka = "cli.baraka:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[project.urls]
+Repository = "https://github.com/wanderwellcare/baraka"
+
+[tool.setuptools]
+package-dir = { "" = ".." }
+packages = ["cli", "cli.core", "cli.commands"]
+
+[tool.pytest.ini_options]
+testpaths = ["cli/tests"]
+python_files = ["test_*.py"]
+addopts = "-ra -q"

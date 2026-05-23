@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARAKA Modulbuch</title>
+<style>
+/* ── Theme ────────────────────────────────────────────────────────────────── */
+:root {
+  --baraka-green: #2d6a4f;
+  --baraka-orange: #c25700;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #1a1a18;
+  --ink-secondary: #444440;
+  --ink-muted: #888880;
+  --border: #e2e2de;
+  --shadow: 0 4px 16px rgba(0,0,0,0.06);
+  --radius: 12px;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --surface: #161616;
+    --ink: #f2f2f0;
+    --ink-secondary: #b0b0a8;
+    --ink-muted: #7a7a72;
+    --border: #2a2a28;
+    --shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+.page-wrapper { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar h2 {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+}
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.sidebar a:hover { background: var(--bg); color: var(--ink); }
+.sidebar a.active { background: var(--baraka-green); color: #fff; }
+
+/* ── Main Content ─────────────────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.doc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--border);
+}
+.doc-header h1 { font-size: 1.8rem; font-weight: 800; line-height: 1.2; }
+.doc-meta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+}
+.print-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.print-btn:hover { border-color: var(--baraka-green); }
+
+/* ── Sections ─────────────────────────────────────────────────────────────── */
+.section {
+  margin-bottom: 40px;
+  scroll-margin-top: 24px;
+}
+.section h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.section h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  color: var(--ink-secondary);
+}
+.section p { margin-bottom: 12px; color: var(--ink-secondary); }
+.section ul, .section ol { margin: 8px 0 16px 20px; color: var(--ink-secondary); }
+.section li { margin-bottom: 6px; }
+.section strong { color: var(--ink); }
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 12px 0 20px;
+}
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.data-table tr:hover td { background: var(--bg); }
+
+/* Checklists */
+.checklist {
+  list-style: none;
+  margin-left: 0 !important;
+}
+.checklist li {
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 8px;
+}
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* Video embed */
+.video-wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg);
+  margin: 16px 0;
+}
+.video-wrapper iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+
+/* FAQ */
+.faq-item { margin-bottom: 16px; }
+.faq-item p { margin-bottom: 4px; }
+.faq-item p:first-child { font-weight: 700; color: var(--ink); }
+
+/* Best practices */
+.do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.do-box, .dont-box {
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.do-box { border-left: 4px solid var(--baraka-green); }
+.dont-box { border-left: 4px solid var(--baraka-orange); }
+.do-box h4, .dont-box h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.do-box h4 { color: var(--baraka-green); }
+.dont-box h4 { color: var(--baraka-orange); }
+
+/* Empty state */
+.empty { text-align: center; padding: 80px 24px; color: var(--ink-muted); }
+.empty h2 { margin-bottom: 8px; color: var(--ink); }
+
+/* ── Mobile ───────────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .page-wrapper { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+  }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .main { padding: 24px 16px; }
+  .do-dont { grid-template-columns: 1fr; }
+}
+
+/* ── Print ────────────────────────────────────────────────────────────────── */
+@media print {
+  body { background: #fff; color: #000; }
+  .sidebar { display: none; }
+  .print-btn { display: none; }
+  .main { max-width: 100%; padding: 0; }
+  .section { break-inside: avoid; }
+  .data-table { font-size: 10pt; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  <aside class="sidebar">
+    <h2>Navigation</h2>
+    <nav id="toc" aria-label="Abschnitte">
+      <a href="#sec-ziel">Ziel & Scope</a>
+      <a href="#sec-werkzeuge">Werkzeuge</a>
+      <a href="#sec-zeitplan">Zeitplan</a>
+      <a href="#sec-methode">Methode</a>
+      <a href="#sec-qualitaet">Qualitätsgates</a>
+      <a href="#sec-faq">FAQ</a>
+      <a href="#sec-bp">Best Practices</a>
+      <a href="#sec-video">Video</a>
+      <a href="#sec-einkauf">Einkaufsliste</a>
+      <a href="#sec-pflege">Pflege</a>
+      <a href="#sec-memory">Memory</a>
+    </nav>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="empty">
+      <h2>Modulbuch wird geladen…</h2>
+      <p>URL-Parameter: <code>?file=pfad/zur/datei.md</code></p>
+    </div>
+  </main>
+</div>
+
+<script>
+/**
+ * BARAKA Modulbuch Viewer.
+ * Fetches a Markdown file, parses frontmatter and sections, renders to HTML.
+ */
+(function() {
+  'use strict';
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const filePath = urlParams.get('file');
+  const main = document.getElementById('main');
+  const toc = document.getElementById('toc');
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function parseFrontmatter(text) {
+    const meta = {};
+    if (!text.startsWith('---')) return { meta, body: text };
+    const end = text.indexOf('\n---', 3);
+    if (end === -1) return { meta, body: text };
+    const front = text.slice(3, end);
+    const body = text.slice(end + 4);
+    front.split('\n').forEach(line => {
+      const idx = line.indexOf(':');
+      if (idx > 0) {
+        meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+      }
+    });
+    return { meta, body };
+  }
+
+  function mdToHtml(md) {
+    // Very basic markdown-to-HTML for modulbuch content
+    let html = escapeHtml(md);
+
+    // Headings
+    html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
+    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+    html = html.replace(/^## (.*$)/gim, '<h2 id="sec-$1">$1</h2>');
+    html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+    // Bold / italic
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+    // Links
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+    // Code blocks
+    html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    // Tables (simple)
+    const tableRegex = /((?:\|.*\|\n?)+)/g;
+    html = html.replace(tableRegex, (match) => {
+      const rows = match.trim().split('\n').filter(r => r.trim());
+      if (rows.length < 2) return match;
+      let tableHtml = '<table class="data-table">';
+      rows.forEach((row, i) => {
+        const cells = row.split('|').filter(c => c.trim() !== '');
+        const tag = i === 0 ? 'th' : 'td';
+        // Skip markdown separator rows
+        if (cells.every(c => c.trim().replace(/[-:]/g, '') === '')) return;
+        tableHtml += '<tr>' + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('') + '</tr>';
+      });
+      tableHtml += '</table>';
+      return tableHtml;
+    });
+
+    // Checklists
+    html = html.replace(/<li>- \[ \] (.*?)<\/li>/g, '<li class="checklist-item">$1</li>');
+    html = html.replace(/<li>- \[x\] (.*?)<\/li>/g, '<li class="checklist-item checked">$1</li>');
+
+    // Lists
+    html = html.replace(/(?:^|\n)((?:- .*\n?)+)/g, (match) => {
+      const items = match.trim().split('\n').filter(l => l.trim().startsWith('- '));
+      if (!items.length) return match;
+      return '<ul class="checklist">' + items.map(i => {
+        let content = i.trim().slice(2);
+        if (content.startsWith('[ ] ')) content = content.slice(4);
+        if (content.startsWith('[x] ')) content = content.slice(4);
+        return `<li>${content}</li>`;
+      }).join('') + '</ul>';
+    });
+
+    // Paragraphs
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = '<p>' + html + '</p>';
+    html = html.replace(/<p>(<h\d|<ul|<ol|<table|<pre)/g, '$1');
+    html = html.replace(/(<\/h\d>|<\/ul>|<\/ol>|<\/table>|<\/pre>)<\/p>/g, '$1');
+
+    return html;
+  }
+
+  function render(meta, htmlBody) {
+    const title = meta.title || 'Modulbuch';
+    const taskId = meta.task_id || '';
+    const version = meta.version || '';
+    const created = meta.created || '';
+    const author = meta.author || '';
+
+    // Insert header
+    const header = document.createElement('div');
+    header.className = 'doc-header';
+    header.innerHTML = `
+      <div>
+        <h1>${escapeHtml(title)}</h1>
+        <div class="doc-meta">
+          ${taskId ? 'Task: <strong>' + escapeHtml(taskId) + '</strong> · ' : ''}
+          ${version ? 'v' + escapeHtml(version) + ' · ' : ''}
+          ${created ? escapeHtml(created) + ' · ' : ''}
+          ${escapeHtml(author)}
+        </div>
+      </div>
+      <button class="print-btn" onclick="window.print()">🖨 Drucken</button>
+    `;
+
+    // Convert markdown body to sections
+    const sectionsHtml = mdToHtml(htmlBody);
+
+    main.innerHTML = '';
+    main.appendChild(header);
+    const content = document.createElement('div');
+    content.innerHTML = sectionsHtml;
+    main.appendChild(content);
+
+    // Generate IDs for sections and update TOC
+    const h2s = main.querySelectorAll('h2');
+    const tocLinks = toc.querySelectorAll('a');
+    h2s.forEach((h2, i) => {
+      // Create ID from text
+      const id = 'sec-' + h2.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      h2.id = id;
+      if (tocLinks[i]) {
+        tocLinks[i].href = '#' + id;
+      }
+    });
+
+    document.title = 'Modulbuch · ' + title;
+
+    // IntersectionObserver for active TOC link
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const link = toc.querySelector('a[href="#' + entry.target.id + '"]');
+            if (link) link.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-20% 0px -60% 0px' });
+      h2s.forEach(h => observer.observe(h));
+    }
+  }
+
+  async function load() {
+    if (!filePath) {
+      main.innerHTML = `
+        <div class="empty">
+          <h2>Keine Datei angegeben</h2>
+          <p>Nutze <code>?file=pfad/zur/datei.md</code></p>
+        </div>`;
+      return;
+    }
+
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      const { meta, body } = parseFrontmatter(text);
+      render(meta, body);
+    } catch (err) {
+      main.innerHTML = `
+        <div class="empty">
+          <h2>Fehler beim Laden</h2>
+          <p>${escapeHtml(err.message)}<br>Pfad: <code>${escapeHtml(filePath)}</code></p>
+        </div>`;
+    }
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

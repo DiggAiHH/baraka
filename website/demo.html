@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARAKA — Demo</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── Demo-specific styles ─────────────────────────────────────────────────── */
+.demo-hero {
+  text-align: center;
+  padding: 60px 24px 40px;
+}
+.demo-hero h1 { margin-bottom: 8px; }
+.demo-hero p { color: var(--ink-muted); max-width: 520px; margin: 0 auto 24px; }
+
+.demo-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* Dashboard preview table */
+.task-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px 100px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.task-row:hover { background: var(--surface-hover); }
+.task-row.header {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  border-bottom: 2px solid var(--border);
+}
+.task-title { font-weight: 600; }
+.task-phase { font-size: 0.8rem; color: var(--ink-muted); }
+.task-progress {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.task-progress-bar {
+  height: 100%;
+  background: var(--baraka-green);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+/* Focus demo */
+.focus-demo {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  position: relative;
+}
+.focus-demo-progress {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.focus-demo-progress-fill {
+  height: 100%;
+  background: var(--baraka-green);
+  width: 33%;
+  transition: width 0.4s ease;
+}
+.focus-demo-step {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 700;
+  margin: 16px 0 24px;
+  min-height: 3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.focus-demo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.focus-demo-nav button {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.focus-demo-nav button:hover:not(:disabled) {
+  border-color: var(--baraka-green);
+  transform: scale(1.05);
+}
+.focus-demo-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+.focus-tick-btn {
+  padding: 14px 36px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--baraka-green);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.focus-tick-btn:hover:not(:disabled) { background: var(--baraka-green-hover); }
+.focus-tick-btn:disabled {
+  background: var(--border);
+  color: var(--ink-muted);
+  cursor: default;
+}
+.focus-demo-meta {
+  margin-top: 20px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Memory system */
+.memory-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.memory-card h4 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.memory-card p { color: var(--ink-secondary); font-size: 0.95rem; }
+.memory-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--baraka-orange);
+  margin-top: 8px;
+}
+
+/* Timeline calendar */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+.cal-day.header {
+  background: none;
+  border: none;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cal-day.today { border-color: var(--baraka-green); color: var(--baraka-green); }
+.cal-day.event { background: var(--baraka-orange); color: #fff; border-color: var(--baraka-orange); }
+.cal-day.overdue { background: var(--baraka-red); color: #fff; border-color: var(--baraka-red); }
+
+.event-list {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.event-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .task-row { grid-template-columns: 60px 1fr 80px; }
+  .task-row .task-phase,
+  .task-row .task-progress { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="site-logo">BARAKA<span>.</span></a>
+    <nav class="site-nav" aria-label="Hauptnavigation">
+      <a href="index.html#problem">Problem</a>
+      <a href="index.html#loesung">Lösung</a>
+      <a href="index.html#features">Features</a>
+      <a href="../dashboard/dashboard.html" class="btn btn-sm btn-primary">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="demo-hero">
+  <h1>Interaktive Demo</h1>
+  <p>Erlebe BARAKA mit Beispieldaten — ganz ohne Setup. Kein Server nötig.</p>
+  <a href="../dashboard/dashboard.html" class="btn btn-primary">Echtes Dashboard öffnen</a>
+</section>
+
+<!-- Tabs -->
+<div class="demo-container">
+  <div class="tab-nav" role="tablist" aria-label="Demo-Bereiche">
+    <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
+    <button class="tab-btn" data-tab="focus" role="tab" aria-selected="false">Focus Mode</button>
+    <button class="tab-btn" data-tab="memory" role="tab" aria-selected="false">Memory</button>
+    <button class="tab-btn" data-tab="timeline" role="tab" aria-selected="false">Timeline</button>
+  </div>
+
+  <!-- Tab 1: Dashboard -->
+  <div class="tab-panel active" id="panel-dashboard" role="tabpanel">
+    <h2 style="margin-bottom:8px;">Dashboard Vorschau</h2>
+    <p style="color:var(--ink-muted); margin-bottom:20px;">Aktive Tasks im Haushalt — sortiert nach Dringlichkeit.</p>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="task-row header">
+        <div>ID</div>
+        <div>Task</div>
+        <div>Phase</div>
+        <div>Fortschritt</div>
+        <div>Prio</div>
+      </div>
+      <div id="dashboard-rows"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Focus Mode -->
+  <div class="tab-panel" id="panel-focus" role="tabpanel">
+    <h2 style="margin-bottom:8px;">Focus Mode — K5 Inbetriebnahme</h2>
+    <p style="color:var(--ink-muted); margin-bottom:20px;">Ein Schritt nach dem anderen. Drücke „Erledigt" oder die Leertaste.</p>
+
+    <div class="focus-demo">
+      <div class="focus-demo-progress">
+        <div class="focus-demo-progress-fill" id="fd-progress"></div>
+      </div>
+      <div style="font-size:0.75rem; color:var(--ink-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.08em;" id="fd-phase">Vorbereitung</div>
+      <div class="focus-demo-step" id="fd-text">K5 aus Verpackung nehmen und auf Schäden prüfen</div>
+      <div class="focus-demo-nav">
+        <button id="fd-prev" aria-label="Zurück">←</button>
+        <button class="focus-tick-btn" id="fd-tick">✓ Erledigt</button>
+        <button id="fd-next" aria-label="Weiter">→</button>
+      </div>
+      <div class="focus-demo-meta" id="fd-meta">Schritt 1 von 9</div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Memory -->
+  <div class="tab-panel" id="panel-memory" role="tabpanel">
+    <h2 style="margin-bottom:8px;">Gedächtnis-System</h2>
+    <p style="color:var(--ink-muted); margin-bottom:20px;">Jede Lektion wird festgehalten und vor dem nächsten Task eingeblendet.</p>
+
+    <div class="memory-card">
+      <h4>Preflight-Warnung für T-001 (K5 Pflasterreinigung)</h4>
+      <p><strong>Letztes Mal:</strong> Der Fugensand war zu feucht — hat sich im Spalt gesetzt statt zu verfestigen. Trocknen lassen oder auf "Quarzsand 0/2" achten.</p>
+      <span class="memory-tag">⚠ Kritisch</span>
+    </div>
+
+    <div class="memory-card">
+      <h4>Best Practice (automatisch generiert)</h4>
+      <p>Bei Temperaturen unter 10°C trocknet die Fläche zu langsam. Plan Nacharbeit erst für den Folgetag ein.</p>
+      <span class="memory-tag">💡 Tipp</span>
+    </div>
+
+    <div class="memory-card">
+      <h4>Werkzeug-Checkliste</h4>
+      <p>K5-Düse "Flächenreiniger" nicht vergessen — beim letzten Mal mit der Standarddüse gearbeitet, das dauert 3× so lange.</p>
+      <span class="memory-tag">🔧 Werkzeug</span>
+    </div>
+  </div>
+
+  <!-- Tab 4: Timeline -->
+  <div class="tab-panel" id="panel-timeline" role="tabpanel">
+    <h2 style="margin-bottom:8px;">Wartungskalender</h2>
+    <p style="color:var(--ink-muted); margin-bottom:20px;">Beispielhafter Kalender für einen Einfamilienhaushalt.</p>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Mai 2026</h3>
+      <div class="calendar-grid" id="calendar"></div>
+    </div>
+
+    <div class="event-list">
+      <div class="event-item">
+        <div class="event-dot" style="background:var(--baraka-red);"></div>
+        <div><strong>T-003</strong> Dachrinne reinigen — <span style="color:var(--baraka-red)">überfällig</span></div>
+      </div>
+      <div class="event-item">
+        <div class="event-dot" style="background:var(--baraka-orange);"></div>
+        <div><strong>T-008</strong> K5 Inbetriebnahme — <span style="color:var(--baraka-orange)">in 7 Tagen</span></div>
+      </div>
+      <div class="event-item">
+        <div class="event-dot" style="background:var(--baraka-green);"></div>
+        <div><strong>T-001</strong> K5 Pflasterreinigung — <span style="color:var(--baraka-green)">in 33 Tagen</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Made with ❤️ in Dortmund · Open Source · Kein Tracking · Keine Cloud</p>
+  </div>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      tabPanels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById('panel-' + target).classList.add('active');
+    });
+  });
+
+  // ── Dashboard fake data ──────────────────────────────────────────────────
+  const tasks = [
+    { id: 'T-008', title: 'K5 Inbetriebnahme', phase: 'Vorbereitung', done: 0, total: 9, prio: 'P1' },
+    { id: 'T-001', title: 'K5 Pflasterreinigung', phase: 'Ausführung', done: 5, total: 11, prio: 'P2' },
+    { id: 'T-003', title: 'Dachrinne reinigen', phase: 'Vorbereitung', done: 0, total: 6, prio: 'P1' },
+    { id: 'T-004', title: 'Terrassenöl auftragen', phase: 'Nacharbeit', done: 4, total: 5, prio: 'P3' },
+    { id: 'T-005', title: 'Rasen vertikutieren', phase: 'Vorbereitung', done: 1, total: 8, prio: 'P3' },
+    { id: 'T-006', title: 'Gartenmöbel restaurieren', phase: 'Ausführung', done: 3, total: 10, prio: 'P4' },
+    { id: 'T-007', title: 'Pflasterfugen nachziehen', phase: 'Offen', done: 0, total: 7, prio: 'P2' },
+    { id: 'T-009', title: 'Heckenschere warten', phase: 'Offen', done: 0, total: 4, prio: 'P4' },
+  ];
+
+  const rowsContainer = document.getElementById('dashboard-rows');
+  tasks.forEach(t => {
+    const pct = Math.round((t.done / t.total) * 100);
+    const row = document.createElement('div');
+    row.className = 'task-row';
+    row.innerHTML = `
+      <div><span class="badge badge-${t.prio.toLowerCase()}">${t.id}</span></div>
+      <div>
+        <div class="task-title">${t.title}</div>
+        <div class="task-phase">${t.phase}</div>
+      </div>
+      <div class="task-phase">${t.phase}</div>
+      <div>
+        <div class="task-progress"><div class="task-progress-bar" style="width:${pct}%"></div></div>
+        <div style="font-size:0.75rem; color:var(--ink-muted); margin-top:2px;">${t.done}/${t.total}</div>
+      </div>
+      <div><span class="badge badge-${t.prio.toLowerCase()}">${t.prio}</span></div>
+    `;
+    rowsContainer.appendChild(row);
+  });
+
+  // ── Focus Mode demo ──────────────────────────────────────────────────────
+  const focusSteps = [
+    { text: 'K5 aus Verpackung nehmen und auf Schäden prüfen', phase: 'Vorbereitung' },
+    { text: 'Zubehör vergleichen mit Packliste', phase: 'Vorbereitung' },
+    { text: 'Wasseranschluss und Strom prüfen', phase: 'Vorbereitung' },
+    { text: 'Hochdruckschlauch am Gerät und Pistole anschließen', phase: 'Ausführung' },
+    { text: 'Wasserzulauf einschalten und Luft aus dem System lassen', phase: 'Ausführung' },
+    { text: 'Erstbetrieb mit niedrigem Druck durchführen', phase: 'Ausführung' },
+    { text: 'Gerät auf Leckstellen prüfen', phase: 'Nacharbeit' },
+    { text: 'Zubehör ordentlich verstauen', phase: 'Nacharbeit' },
+    { text: 'Garantieunterlagen ausfüllen', phase: 'Nacharbeit' },
+  ];
+
+  let fdIndex = 0;
+  const fdDone = new Set();
+  const fdEls = {
+    text: document.getElementById('fd-text'),
+    phase: document.getElementById('fd-phase'),
+    progress: document.getElementById('fd-progress'),
+    meta: document.getElementById('fd-meta'),
+    prev: document.getElementById('fd-prev'),
+    next: document.getElementById('fd-next'),
+    tick: document.getElementById('fd-tick'),
+  };
+
+  function fdRender() {
+    const step = focusSteps[fdIndex];
+    fdEls.text.textContent = step.text;
+    fdEls.phase.textContent = step.phase;
+    const doneCount = fdDone.size;
+    const pct = Math.round((doneCount / focusSteps.length) * 100);
+    fdEls.progress.style.width = pct + '%';
+    fdEls.meta.textContent = 'Schritt ' + (fdIndex + 1) + ' von ' + focusSteps.length;
+    fdEls.prev.disabled = fdIndex === 0;
+    fdEls.next.disabled = fdIndex >= focusSteps.length - 1;
+    fdEls.tick.disabled = fdDone.has(fdIndex);
+    fdEls.tick.textContent = fdDone.has(fdIndex) ? '✓ Erledigt' : '✓ Erledigt';
+    fdEls.tick.style.opacity = fdDone.has(fdIndex) ? '0.6' : '1';
+  }
+
+  fdEls.prev.addEventListener('click', () => { if (fdIndex > 0) { fdIndex--; fdRender(); } });
+  fdEls.next.addEventListener('click', () => { if (fdIndex < focusSteps.length - 1) { fdIndex++; fdRender(); } });
+  fdEls.tick.addEventListener('click', () => {
+    fdDone.add(fdIndex);
+    fdRender();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === ' ') { e.preventDefault(); fdDone.add(fdIndex); fdRender(); }
+    if (e.key === 'ArrowRight') { if (fdIndex < focusSteps.length - 1) { fdIndex++; fdRender(); } }
+    if (e.key === 'ArrowLeft') { if (fdIndex > 0) { fdIndex--; fdRender(); } }
+  });
+  fdRender();
+
+  // ── Calendar ─────────────────────────────────────────────────────────────
+  const calendar = document.getElementById('calendar');
+  const daysOfWeek = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const eventDays = { 3: 'overdue', 12: 'event', 15: 'event', 20: 'event' };
+  const today = 13;
+
+  daysOfWeek.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-day header';
+    el.textContent = d;
+    calendar.appendChild(el);
+  });
+
+  // May 2026 starts on Friday (arbitrary offset for demo)
+  const startOffset = 4; // Friday
+  for (let i = 0; i < startOffset; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.style.visibility = 'hidden';
+    calendar.appendChild(el);
+  }
+
+  for (let day = 1; day <= 31; day++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = day;
+    if (day === today) el.classList.add('today');
+    if (eventDays[day]) el.classList.add(eventDays[day]);
+    calendar.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>

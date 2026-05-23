@@ -1,6 +1,31 @@
+# BARAKA .gitignore - keep the repo lean
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor noise
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Foreign React-stack artifacts (quarantined 2026-05-18 — see _quarantine/REACT-QUARANTINE.md)
 node_modules/
 dist/
-coverage/
-.env
-.env.local
+public/
+*.tsbuildinfo
+.eslintcache
+
+# Logs
 *.log
+
+# Local-only test temp
+/tmp-pytest/

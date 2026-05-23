@@ -1,0 +1,13 @@
+{
+  "home_location": {
+    "postleitzahl": "44287",
+    "strasse": "Baroper Str. 201",
+    "lat": null,
+    "lon": null
+  },
+  "focus_server_port": 7842,
+  "language": "de",
+  "maintenance_lookahead_days": 30,
+  "project_name": "BARAKA",
+  "version": "1.0.0"
+}

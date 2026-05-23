@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "name": "baraka",
+  "builds": [
+    { "src": "website/**", "use": "@vercel/static" },
+    { "src": "dashboard/**/*.html", "use": "@vercel/static" },
+    { "src": "focus/focus.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/", "dest": "/website/index.html" },
+    { "src": "/demo", "dest": "/website/demo.html" },
+    { "src": "/dashboard", "dest": "/dashboard/dashboard.html" },
+    { "src": "/focus", "dest": "/focus/focus.html" },
+    { "src": "/shopping", "dest": "/dashboard/shopping-view.html" },
+    { "src": "/modulbuch", "dest": "/dashboard/modulbuch-view.html" },
+    { "src": "/assets/(.*)", "dest": "/website/$1" }
+  ]
+}

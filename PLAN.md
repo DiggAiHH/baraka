@@ -1,60 +1,62 @@
-# Baraka DIY Project Command Center - Plan
+# BARAKA - Aktueller Plan
 
-## Zielbild
+> **Stand:** 2026-05-18 nach Phase 13.
 
-Baraka ist eine offline-first React-App fuer DIY-Projekte. Eine Projektbeschreibung ist die einzige Quelle der Wahrheit. WBS, BOM, Schnittliste, Einkauf, Timeline, Risiken, Inventar und Lessons werden deterministisch aus strukturierten Projektdaten abgeleitet und als Git-freundliche JSON/Markdown-Artefakte serialisierbar gehalten.
+## Was V1 abdeckt
 
-## Architektur
+Phases 01-13 sind alle live. Methodik + Tools + CLI + Plugin sind ausgerollt:
 
-```mermaid
-flowchart LR
-  User[Projektbeschreibung] --> Project[Project Schema]
-  Project --> Store[Zustand + Dexie]
-  Project --> Generators[Pure Generators]
-  Generators --> WBS[WBS / Tasks]
-  Generators --> BOM[BOM]
-  BOM --> Cutlist[Cutlist Optimizer]
-  BOM --> Shopping[Shopping Consolidation]
-  WBS --> Timeline[Critical Path]
-  Project --> Risks[Risk Gate]
-  Project --> Inventory[Tool Inventory]
-  Project --> Lessons[Lessons Feed]
-  UI[React Command Center] --> Store
-  UI --> Generators
-  Copilot[AI Co-Pilot] --> LLM[LLMProvider Interface]
-  LLM --> Project
+- `scripts/` — focus-server.py, geo-shopping.py, maintenance-check.py, new-modulbuch.py, add-project.py, gen-project-dashboard.py
+- `dashboard/` — generate-dashboard.py + dashboard.html (light/dark, filters, progress, deadline panel) + shopping-view.html + modulbuch-view.html + ar-preview.html
+- `focus/focus.html` — Focus-Mode UI
+- `cli/` — `baraka` Command mit 6 Subcommands (new, focus, shop, maintenance, modulbuch, dashboard)
+- `plugin/` — Cowork-Plugin mit 5 Skills + 3 Slash Commands
+- `INTERFACES.md` — locked contract zwischen cli/core und allen Konsumenten
+
+## Was als naechstes ansteht
+
+1. **Phase 12 abschliessen** — Jasmin24-Pilot durchziehen, end-to-end Use-Case mit der frisch geshippten CLI.
+2. **`pipx install baraka-cli` publishen** — pyproject ist ready, nur noch upload auf PyPI.
+3. **Plugin in Cowork installierbar machen** — packaging in `.plugin` Bundle.
+4. **`_quarantine/` aufloesen** — Entscheidung treffen ob React-Stack zurueck-soll oder geloescht wird (siehe `_quarantine/REACT-QUARANTINE.md`).
+
+## Was bewusst NICHT auf dem Plan steht
+
+- Cloud-Sync der Markdown-Quelldateien (Konflikt mit `Baraka/`-sakrosankt-Regel).
+- Mobile-App.
+- Multi-User-Modus.
+
+V2-Wuensche -> `Turtuk/BARAKA-Ultra-Plan.md`.
+
+## Architektur-Diagramm
+
 ```
-
-## Datenmodell
-
-- `Project`: Projektmetadaten, Typ, Region, Budget, Startdatum, Dimensionen, Materialien, Arbeitsschritte, benoetigte Werkzeuge, Lessons.
-- `BOMItem`: Normalisierte Materialposition mit Menge, Einheit, Lieferant, Preis, Einkaufsstatus und optionalen Zuschnittdimensionen.
-- `CutPiece`: Zuzuschneidendes Teil mit Sheet-Zuordnung und Position. Output bleibt stabil sortiert.
-- `ShoppingItem`: Konsolidierte Einkaufsposition pro Lieferant, Material und Einheit.
-- `Task`: WBS-/Timeline-Task mit Phase, Dauer, Abhaengigkeiten, optionalem Critical-Path-Flag.
-- `Risk`: Regelbasierter Risiko-/Genehmigungshinweis mit Schweregrad, Kategorie und Quellenhinweis.
-- `Tool`: Werkzeugstatus: vorhanden, fehlt oder zu kaufen.
-- `Lesson`: Abschlussnotiz fuer Projekt und spaetere Second-Brain-Uebernahme.
-
-## Generator-Prinzipien
-
-- Reine Funktionen ohne IO, Zeit- oder Zufallszugriff.
-- Idempotent: gleiche Inputs erzeugen gleiche Outputs, keine Duplikate bei Re-Runs.
-- Stable IDs: aus normalisierten fachlichen Keys statt UUIDs.
-- Alle Outputs werden gegen Zod-Schemas parsebar gehalten.
-- Magic Numbers werden als Konstanten benannt.
-
-## Implementierungsreihenfolge
-
-1. Projektsetup, README, Schemas, Templates.
-2. Tests fuer Generatoren.
-3. Generatoren: WBS, BOM, Cutlist, Shopping, Critical Path, Risks.
-4. LLM-Interface mit OpenAI- und Kimi-Provider hinter Env-Auswahl.
-5. Zustand/Dexie-Speicher und Dashboard-UI.
-6. CI fuer Lint, Typecheck, Tests, Build.
-
-## Offene Fragen
-
-- 3D-/Skizzenimport startet als strukturiertes `components[]`-Modell; echte CAD-Dateiformate bleiben spaeter erweiterbar.
-- Preisquellen sind initial Template-/Benutzerdaten, keine Live-Scrapes.
-- DE/AT/CH Risikohinweise sind Entscheidungshilfen, keine Rechts- oder Statikberatung.
++------------------+         +--------------------+
+|   .planning/     |  read   |   dashboard/       |
+|   T-NNN.md       +-------->+   generate-        |
+|   (Source of     |         |   dashboard.py     |
+|   Truth)         |         +---------+----------+
++--------+---------+                   |
+         ^                             v
+         |                    +--------+----------+
+         | atomic-write       |   data.json       |
+         |                    |   data.js         |
++--------+---------+          +--------+----------+
+|   cli/core/      |                   |
+|   markdown.py    |                   v
+|   repo.py        |          +--------+----------+
+|   tasks.py       |          |   dashboard.html  |
++--------+---------+          |   shopping-view   |
+         ^                    |   modulbuch-view  |
+         |                    |   ar-preview      |
++--------+---------+          +-------------------+
+|   cli/baraka.py  |
+|   + commands/    |
++--------+---------+
+         ^
+         |
++--------+---------+
+|   plugin/        |  Cowork
+|   Skills + /-cmd |  trigger phrases
++------------------+
+```

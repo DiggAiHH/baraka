@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARAKA Einkaufsroute</title>
+<style>
+/* ── Theme ────────────────────────────────────────────────────────────────── */
+:root {
+  --baraka-green: #2d6a4f;
+  --baraka-orange: #c25700;
+  --baraka-red: #dc2626;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #1a1a18;
+  --ink-secondary: #444440;
+  --ink-muted: #888880;
+  --border: #e2e2de;
+  --shadow: 0 4px 16px rgba(0,0,0,0.06);
+  --radius: 12px;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --surface: #161616;
+    --ink: #f2f2f0;
+    --ink-secondary: #b0b0a8;
+    --ink-muted: #7a7a72;
+    --border: #2a2a28;
+    --shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  padding: 24px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 { font-size: 1.5rem; font-weight: 800; }
+.page-header p { color: var(--ink-muted); font-size: 0.9rem; }
+.print-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.print-btn:hover { border-color: var(--baraka-green); }
+
+/* ── Journey ──────────────────────────────────────────────────────────────── */
+.journey {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stop-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.stop-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.stop-number {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--baraka-green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.stop-title { flex: 1; }
+.stop-title h3 { font-size: 1rem; font-weight: 700; }
+.stop-title p { font-size: 0.8rem; color: var(--ink-muted); }
+.stop-distance {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--baraka-orange);
+  white-space: nowrap;
+}
+
+.stop-body { padding: 16px 20px; }
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.items-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.items-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.items-table tr:last-child td { border-bottom: none; }
+.price-range {
+  color: var(--ink-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.total-row td {
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 12px;
+  border-top: 2px solid var(--border);
+}
+
+/* ── Map Embed ────────────────────────────────────────────────────────────── */
+.map-frame {
+  width: 100%;
+  height: 240px;
+  border: none;
+  display: block;
+  background: var(--bg);
+}
+
+/* ── Trade-offs ───────────────────────────────────────────────────────────── */
+.tradeoffs {
+  margin-top: 32px;
+}
+.tradeoffs h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.tradeoff-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.tradeoff-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.tradeoff-body h4 { font-size: 0.95rem; margin-bottom: 4px; }
+.tradeoff-body p { font-size: 0.85rem; color: var(--ink-muted); }
+.tradeoff-body .recommendation {
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  border-left: 3px solid var(--baraka-green);
+}
+
+/* ── Empty state ──────────────────────────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--ink-muted);
+}
+.empty h2 { margin-bottom: 8px; color: var(--ink); }
+
+/* ── Print ────────────────────────────────────────────────────────────────── */
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  .print-btn { display: none; }
+  .stop-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  .map-frame { display: none; }
+  .tradeoff-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="page-header">
+    <div>
+      <h1>🛒 Einkaufsroute</h1>
+      <p id="subhead">Optimierte Route für deine Materialien</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 Drucken</button>
+  </header>
+
+  <main id="app">
+    <div class="empty">
+      <h2>Route wird geladen…</h2>
+      <p>Falls nichts passiert, prüfe die URL-Parameter (?task=T-007 oder ?route=...)</p>
+    </div>
+  </main>
+</div>
+
+<script>
+/**
+ * BARAKA Shopping Route Viewer.
+ * Loads a shopping-route-{task_id}.json and renders a visual journey.
+ */
+(function() {
+  'use strict';
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const taskId = urlParams.get('task');
+  const routeFile = urlParams.get('route');
+
+  const app = document.getElementById('app');
+  const subhead = document.getElementById('subhead');
+
+  function renderRoute(data) {
+    if (!data.route || !data.route.length) {
+      app.innerHTML = `
+        <div class="empty">
+          <h2>Keine Route gefunden</h2>
+          <p>Für diesen Task gibt es keine Einkaufsdaten.</p>
+        </div>`;
+      return;
+    }
+
+    subhead.textContent = `Task ${data.task_id} · ${data.route.length} Stop(s) · ${data.home.lat.toFixed(4)}, ${data.home.lon.toFixed(4)}`;
+
+    const journey = document.createElement('div');
+    journey.className = 'journey';
+
+    data.route.forEach(stop => {
+      const itemsHtml = stop.items.map(it => `
+        <tr>
+          <td>${escapeHtml(it.name)}</td>
+          <td class="price-range">${it.estimated_price_eur[0].toFixed(2)} – ${it.estimated_price_eur[1].toFixed(2)} €</td>
+        </tr>
+      `).join('');
+
+      const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${stop.lon-0.01}%2C${stop.lat-0.01}%2C${stop.lon+0.01}%2C${stop.lat+0.01}&layer=mapnik&marker=${stop.lat}%2C${stop.lon}`;
+
+      const card = document.createElement('article');
+      card.className = 'stop-card';
+      card.innerHTML = `
+        <div class="stop-header">
+          <div class="stop-number">${stop.stop}</div>
+          <div class="stop-title">
+            <h3>${escapeHtml(stop.shop_name)}</h3>
+            <p>${escapeHtml(stop.address)}</p>
+          </div>
+          <div class="stop-distance">${stop.distance_km} km</div>
+        </div>
+        <div class="stop-body">
+          <table class="items-table">
+            <thead><tr><th>Artikel</th><th style="text-align:right">Geschätzter Preis</th></tr></thead>
+            <tbody>
+              ${itemsHtml}
+              <tr class="total-row">
+                <td>Geschätzte Gesamtkosten</td>
+                <td style="text-align:right">${stop.total_estimated_min.toFixed(2)} – ${stop.total_estimated_max.toFixed(2)} €</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <iframe class="map-frame" src="${mapUrl}" title="Karte: ${escapeHtml(stop.shop_name)}"></iframe>
+      `;
+      journey.appendChild(card);
+    });
+
+    // Trade-offs section
+    let tradeHtml = '';
+    if (data.tradeoffs && data.tradeoffs.length) {
+      tradeHtml = `
+        <section class="tradeoffs">
+          <h2>⚖ Preis- vs. Entfernungs-Abwägung</h2>
+          ${data.tradeoffs.map(to => `
+            <div class="tradeoff-card">
+              <div class="tradeoff-icon">🛍</div>
+              <div class="tradeoff-body">
+                <h4>${escapeHtml(to.item)}</h4>
+                <p>Nächste Option: <strong>${to.nearer_option ? escapeHtml(to.nearer_option.shop_name) : '—'}</strong> (${to.nearer_option ? to.nearer_option.distance_km + ' km' : ''})</p>
+                ${to.cheaper_option ? `<p>Günstigere Option: <strong>${escapeHtml(to.cheaper_option.shop_name)}</strong> (${to.cheaper_option.distance_km} km)</p>` : ''}
+                <div class="recommendation">${escapeHtml(to.recommendation)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    app.innerHTML = '';
+    app.appendChild(journey);
+    app.insertAdjacentHTML('beforeend', tradeHtml);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async function load() {
+    let filePath;
+    if (routeFile) {
+      filePath = routeFile;
+    } else if (taskId) {
+      filePath = `shopping-route-${taskId}.json`;
+    } else {
+      app.innerHTML = `
+        <div class="empty">
+          <h2>Parameter fehlt</h2>
+          <p>Nutze <code>?task=T-007</code> oder <code>?route=shopping-route-T-007.json</code></p>
+        </div>`;
+      return;
+    }
+
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      renderRoute(data);
+    } catch (err) {
+      app.innerHTML = `
+        <div class="empty">
+          <h2>Route nicht geladen</h2>
+          <p>${escapeHtml(err.message)}<br>Versuche: <code>python scripts/geo-shopping.py --task ${escapeHtml(taskId || 'T-007')}</code></p>
+        </div>`;
+    }
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

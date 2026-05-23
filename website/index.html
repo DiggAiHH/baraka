@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARAKA — Jede Hausaufgabe. Einmal richtig.</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── Page-specific additions ──────────────────────────────────────────────── */
+
+/* Animated problem illustration */
+.half-done-visual {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 32px auto;
+}
+.house-shell {
+  width: 120px;
+  height: 80px;
+  background: var(--surface);
+  border: 3px solid var(--border);
+  border-top: none;
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.house-roof {
+  width: 0; height: 0;
+  border-left: 66px solid transparent;
+  border-right: 66px solid transparent;
+  border-bottom: 48px solid var(--surface);
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.house-roof::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: -63px;
+  width: 0; height: 0;
+  border-left: 63px solid transparent;
+  border-right: 63px solid transparent;
+  border-bottom: 45px solid var(--bg);
+}
+.tool-left, .tool-right {
+  position: absolute;
+  bottom: 10px;
+  font-size: 1.8rem;
+  animation: bounce 2s infinite ease-in-out;
+}
+.tool-left { left: 20px; animation-delay: 0s; }
+.tool-right { right: 20px; animation-delay: 1s; }
+.progress-half {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-half-fill {
+  width: 60%;
+  height: 100%;
+  background: var(--baraka-orange);
+  border-radius: 3px;
+  animation: pulse 2s infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+.stat-box {
+  text-align: center;
+  padding: 24px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.stat-number {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--baraka-green);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+}
+
+/* How-it-works timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.timeline-item {
+  display: flex;
+  gap: 20px;
+  padding: 24px 0;
+  position: relative;
+}
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 56px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--baraka-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--baraka-green);
+  flex-shrink: 0;
+  z-index: 1;
+}
+.timeline-body h3 { margin-bottom: 6px; font-size: 1.1rem; }
+.timeline-body p { font-size: 0.95rem; color: var(--ink-muted); }
+
+/* Honest positioning banner */
+.honest-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  text-align: center;
+  margin-top: 40px;
+}
+.honest-banner h3 { margin-bottom: 12px; }
+.honest-banner p { max-width: 520px; margin: 0 auto; color: var(--ink-muted); }
+
+/* Install section */
+.install-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+.install-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+}
+.install-card h4 { margin-bottom: 12px; font-size: 1rem; }
+.install-card pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  color: var(--ink-secondary);
+}
+
+/* Section header pattern */
+.section-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.section-header h2 { margin-bottom: 12px; }
+.section-header p {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--ink-muted);
+  font-size: 1.05rem;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="site-logo">BARAKA<span>.</span></a>
+    <nav class="site-nav" aria-label="Hauptnavigation">
+      <a href="#problem">Problem</a>
+      <a href="#loesung">Lösung</a>
+      <a href="#features">Features</a>
+      <a href="#demo">Demo</a>
+      <a href="../dashboard/dashboard.html" class="btn btn-sm btn-primary">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <span>🏠</span> Local-first · Offline · Keine Cloud
+  </div>
+  <h1>Jede Hausaufgabe.<br>Einmal richtig.</h1>
+  <p>
+    BARAKA ist das Aufgaben-Management-System für dein Zuhause.
+    Keine halbfertigen Projekte mehr. Keine wiederholten Fehler.
+    Nur klare Schritte von Vorbereitung bis Nacharbeit.
+  </p>
+  <div class="hero-actions">
+    <a href="../dashboard/dashboard.html" class="btn btn-primary">Dashboard öffnen</a>
+    <a href="demo.html" class="btn btn-secondary">Demo ansehen</a>
+  </div>
+
+  <div class="stats-row container" style="margin-top:64px;">
+    <div class="stat-box">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Phasen pro Task</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number">0€</div>
+      <div class="stat-label">Kosten · Open Source</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number">∞</div>
+      <div class="stat-label">Wiederholungen vermieden</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number">1</div>
+      <div class="stat-label">Ordner · Keine Cloud</div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem -->
+<section class="section" id="problem">
+  <div class="container">
+    <div class="section-header">
+      <h2>Das Problem</h2>
+      <p>Jeder Heimwerker kennt es: Projekte, die nie fertig werden. Material, das zweimal gekauft wird. Reparaturen, die alle drei Monate nötig sind.</p>
+    </div>
+
+    <div class="half-done-visual" aria-hidden="true">
+      <div class="house-roof"></div>
+      <div class="house-shell"></div>
+      <div class="tool-left">🔨</div>
+      <div class="tool-right">🪚</div>
+      <div class="progress-half"><div class="progress-half-fill"></div></div>
+    </div>
+
+    <div class="feature-grid" style="margin-top:24px;">
+      <div class="feature-card reveal">
+        <div class="feature-icon">⏸</div>
+        <h3>Halbfertige Projekte</h3>
+        <p>Die Terrasse ist halb gereinigt. Die Fugen sind offen. Der Sommer vergeht.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔁</div>
+        <h3>Wiederholte Fehler</h3>
+        <p>„Wie war das nochmal mit dem Fugensand?" — Jedes Jahr dieselben Fragen.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">📦</div>
+        <h3>Doppelte Einkäufe</h3>
+        <p>Reiniger im Baumarkt, dann nochmal im Internet — weil die Liste fehlte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Solution -->
+<section class="section" id="loesung" style="background:var(--bg-elevated);">
+  <div class="container">
+    <div class="section-header">
+      <h2>Die Lösung: 3 Phasen. Ein System.</h2>
+      <p>BARAKA zwingt dich, jede Aufgabe als Mini-Projekt zu denken — mit Vorbereitung, Ausführung und Nacharbeit.</p>
+    </div>
+
+    <div class="phase-diagram">
+      <div class="phase-step reveal">
+        <div class="phase-icon">📋</div>
+        <div class="phase-label">Vorbereitung</div>
+      </div>
+      <div class="phase-arrow">→</div>
+      <div class="phase-step reveal">
+        <div class="phase-icon">🔧</div>
+        <div class="phase-label">Ausführung</div>
+      </div>
+      <div class="phase-arrow">→</div>
+      <div class="phase-step reveal">
+        <div class="phase-icon">✓</div>
+        <div class="phase-label">Nacharbeit</div>
+      </div>
+    </div>
+
+    <div class="honest-banner reveal">
+      <h3>„Für Heimwerker, nicht für Projektmanager"</h3>
+      <p>BARAKA ist kein Jira-Klon. Keine Sprints, keine Story Points. Nur deine Aufgaben, dein Zuhause, dein Tempo. Wenn du Excel-Haushaltsbudgets hasst, wirst du BARAKA lieben.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <h2>Was BARAKA kann</h2>
+      <p>Alles, was du brauchst — und nichts, was du nicht brauchst.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">📊</div>
+        <h3>Dashboard</h3>
+        <p>Alle Tasks auf einen Blick. Prioritäten, Phasen, Fortschritt — sortiert nach Dringlichkeit, nicht nach Datum.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎯</div>
+        <h3>Focus Mode</h3>
+        <p>Ein Schritt nach dem anderen. Keine Ablenkung, kein Multitasking. Nur du und die nächste Checkbox.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🧠</div>
+        <h3>Gedächtnis-System</h3>
+        <p>Jede Lektion wird festgehalten. Beim nächsten Mal erinnert dich BARAKA daran, was schiefging — bevor es wieder passiert.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🛒</div>
+        <h3>Einkaufsplanung</h3>
+        <p>Material automatisch zuordnen: Wo ist der nächste Baumarkt? Was kostet das? Welche Route ist optimal?</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">📖</div>
+        <h3>Modul-Buch</h3>
+        <p>Jeder wiederkehrende Task bekommt sein eigenes Handbuch: Werkzeuge, Methoden, Fallstricke, Pflegeintervalle.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔒</div>
+        <h3>100 % Offline</h3>
+        <p>Deine Daten bleiben auf deinem Rechner. Markdown-Dateien in einem Ordner. Kein Account, keine Cloud, kein Tracking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section" id="how" style="background:var(--bg-elevated);">
+  <div class="container">
+    <div class="section-header">
+      <h2>So funktioniert's</h2>
+      <p>Vom ersten Task bis zur eingespielten Routine.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-num">1</div>
+        <div class="timeline-body">
+          <h3>Task anlegen</h3>
+          <p>Beschreibe das Problem. BARAKA zwingt dich, die 3 Phasen zu durchdenken. Schon beim Anlegen merkst du, was du vergessen hättest.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-num">2</div>
+        <div class="timeline-body">
+          <h3>Ausführen</h3>
+          <p>Öffne den Focus Mode. Ein Schritt, volle Konzentration. Keine Tabs, keine Notifications. Nur die nächste Checkbox.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-num">3</div>
+        <div class="timeline-body">
+          <h3>Memory aktualisieren</h3>
+          <p>Was hast du gelernt? Was würdest du nächstes Mal anders machen? BARAKA speichert das für dich — und zeigt es beim nächsten Preflight an.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo CTA -->
+<section class="section" id="demo">
+  <div class="container" style="text-align:center;">
+    <h2 style="margin-bottom:16px;">Überzeug dich selbst</h2>
+    <p style="max-width:520px; margin:0 auto 32px; color:var(--ink-muted);">
+      Sieh dir die interaktive Demo an — mit Beispiel-Daten, simuliertem Focus Mode und Maintenance-Kalender.
+    </p>
+    <a href="demo.html" class="btn btn-primary" style="margin-right:12px;">Demo starten</a>
+    <a href="../dashboard/dashboard.html" class="btn btn-secondary">Echtes Dashboard</a>
+  </div>
+</section>
+
+<!-- Install -->
+<section class="section" style="background:var(--bg-elevated);">
+  <div class="container">
+    <div class="section-header">
+      <h2>Start in 2 Minuten</h2>
+      <p>BARAKA braucht kein npm, kein Docker, kein Cloud-Account. Nur Python 3 — das hast du wahrscheinlich schon.</p>
+    </div>
+
+    <div class="install-grid">
+      <div class="install-card reveal">
+        <h4>1. Ordner öffnen</h4>
+        <p style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:12px;">Lade BARAKA herunter und entpacke es. Oder klone das Repo.</p>
+        <pre>git clone https://github.com/&lt;user&gt;/baraka.git
+cd baraka</pre>
+      </div>
+      <div class="install-card reveal">
+        <h4>2. Server starten</h4>
+        <p style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:12px;">Unter Windows einfach das PowerShell-Skript ausführen.</p>
+        <pre>.\scripts\start-focus.ps1 -Task T-001</pre>
+      </div>
+      <div class="install-card reveal">
+        <h4>3. Browser öffnen</h4>
+        <p style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:12px;">Alles läuft lokal im Browser. Kein Internet nötig.</p>
+        <pre># Dashboard
+.\scripts\dashboard.ps1</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Made with ❤️ in Dortmund · Open Source · Kein Tracking · Keine Cloud</p>
+    <p style="font-size:0.75rem; margin-top:8px; opacity:0.6;">BARAKA — Do it once, do it right.</p>
+  </div>
+</footer>
+
+<script>
+/* Scroll reveal via IntersectionObserver */
+(function() {
+  const reveals = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+})();
+</script>
+</body>
+</html>

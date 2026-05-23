@@ -1,0 +1,24 @@
+{
+  "manifest_version": 1,
+  "name": "baraka",
+  "display_name": "BARAKA - DIY ohne Doppelarbeit",
+  "description": "Cowork-Plugin fuer die BARAKA-Methodik: jedes DIY-Projekt wird zu einem vollstaendig geplanten Mini-Projekt mit WBS, Modulbuch, Focus-Mode, Geo-Shopping und Pflege-Erinnerungen.",
+  "version": "0.3.0",
+  "author": { "name": "Mohammad Nasser Abbadi" },
+  "license": "MIT",
+  "skills": [
+    { "name": "arbeitsauftrag-erstellen", "path": "skills/arbeitsauftrag-erstellen/SKILL.md" },
+    { "name": "focus-mode-starten",       "path": "skills/focus-mode-starten/SKILL.md" },
+    { "name": "modulbuch-generieren",     "path": "skills/modulbuch-generieren/SKILL.md" },
+    { "name": "shopping-route",           "path": "skills/shopping-route/SKILL.md" },
+    { "name": "maintenance-check",        "path": "skills/maintenance-check/SKILL.md" }
+  ],
+  "commands": [
+    { "name": "baraka-new",   "path": "commands/baraka-new.md" },
+    { "name": "baraka-focus", "path": "commands/baraka-focus.md" },
+    { "name": "baraka-shop",  "path": "commands/baraka-shop.md" }
+  ],
+  "requirements": {
+    "external_cli": ["baraka >=0.1.0 (pipx install baraka-cli)"]
+  }
+}

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BARAKA Focus</title>
+<style>
+/* ── Theme Variables ─────────────────────────────────────────────────────── */
+:root {
+  --baraka-green: #2d6a4f;
+  --baraka-green-hover: #3d8a6f;
+  --baraka-orange: #c25700;
+  --baraka-red: #dc2626;
+  --baraka-blue: #2563eb;
+  --baraka-gray: #6b7280;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-elevated: #1e1e1e;
+  --ink: #f5f5f5;
+  --ink-muted: #a0a0a0;
+  --border: #2a2a2a;
+  --shadow: 0 8px 32px rgba(0,0,0,0.6);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-elevated: #fafaf8;
+    --ink: #1a1a1a;
+    --ink-muted: #666660;
+    --border: #e2e2de;
+    --shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+}
+
+/* ── Reset & Base ────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Offline Banner ──────────────────────────────────────────────────────── */
+.banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--baraka-orange);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  transform: translateY(0);
+  transition: transform var(--transition);
+}
+.banner.hidden { transform: translateY(-100%); }
+
+/* ── Progress Bar ────────────────────────────────────────────────────────── */
+.progress-track {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--border);
+  z-index: 50;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--baraka-green);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-info {
+  position: fixed;
+  top: 12px; right: 16px;
+  z-index: 51;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  letter-spacing: 0.02em;
+}
+
+/* ── Priority Accent Bar ─────────────────────────────────────────────────── */
+.priority-bar {
+  position: fixed;
+  top: 4px; left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 52;
+  transition: width var(--transition);
+}
+.priority-p1 { background: var(--baraka-red); }
+.priority-p2 { background: var(--baraka-orange); }
+.priority-p3 { background: var(--baraka-blue); }
+.priority-p4 { background: var(--baraka-gray); }
+
+/* ── Main Layout ─────────────────────────────────────────────────────────── */
+.focus-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl) var(--space-lg);
+  position: relative;
+  gap: var(--space-lg);
+}
+
+/* ── Navigation Arrows ───────────────────────────────────────────────────── */
+.nav-arrow {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  flex-shrink: 0;
+  user-select: none;
+}
+.nav-arrow:hover:not(:disabled) {
+  background: var(--surface-elevated);
+  transform: scale(1.08);
+  border-color: var(--baraka-green);
+}
+.nav-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* ── Step Card ───────────────────────────────────────────────────────────── */
+.step-card {
+  flex: 1;
+  max-width: 720px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.phase-badge::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--baraka-green);
+}
+.phase-vorbereitung::before  { background: #3b82f6; }
+.phase-ausführung::before    { background: var(--baraka-orange); }
+.phase-nacharbeit::before    { background: var(--baraka-green); }
+
+.step-number {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.step-text {
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  max-width: 100%;
+  word-break: break-word;
+}
+
+/* ── Tick Button ─────────────────────────────────────────────────────────── */
+.tick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 48px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background: var(--baraka-green);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(45, 106, 79, 0.35);
+  transition: all var(--transition);
+  user-select: none;
+}
+.tick-btn:hover:not(:disabled) {
+  background: var(--baraka-green-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(45, 106, 79, 0.45);
+}
+.tick-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.tick-btn:disabled {
+  background: var(--border);
+  color: var(--ink-muted);
+  box-shadow: none;
+  cursor: default;
+}
+.tick-btn.done {
+  background: var(--border);
+  color: var(--baraka-green);
+}
+.tick-btn .tick-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+.sidebar-toggle {
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 60;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+.sidebar-toggle:hover { color: var(--ink); border-color: var(--baraka-green); }
+
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 300px;
+  max-width: 85vw;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: var(--space-lg);
+  padding-top: 64px;
+  z-index: 55;
+  transform: translateX(-100%);
+  transition: transform var(--transition);
+  overflow-y: auto;
+}
+.sidebar.open { transform: translateX(0); }
+.sidebar h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: var(--space-md);
+  color: var(--ink);
+}
+.sidebar dl { display: flex; flex-direction: column; gap: var(--space-md); }
+.sidebar dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+.sidebar dd {
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* ── Sidebar Overlay ─────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 54;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.overlay.active { opacity: 1; pointer-events: auto; }
+
+/* ── Bottom Bar ──────────────────────────────────────────────────────────── */
+.bottom-bar {
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.task-title {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kb-hints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kb-hints kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ── Exit Button ─────────────────────────────────────────────────────────── */
+.exit-btn {
+  position: fixed;
+  bottom: 56px; right: 16px;
+  z-index: 50;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.exit-btn:hover { color: var(--ink); border-color: var(--baraka-red); }
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .focus-main { padding: var(--space-lg) var(--space-md); gap: var(--space-sm); }
+  .nav-arrow { width: 44px; height: 44px; font-size: 1.2rem; }
+  .step-text { font-size: clamp(1.3rem, 5.5vw, 2rem); }
+  .tick-btn { padding: 16px 36px; font-size: 1.1rem; }
+  .sidebar { width: 280px; }
+  .bottom-bar { justify-content: center; text-align: center; }
+  .exit-btn { bottom: 52px; right: 8px; padding: 6px 10px; }
+}
+
+/* ── Print ───────────────────────────────────────────────────────────────── */
+@media print {
+  .nav-arrow, .sidebar-toggle, .overlay, .exit-btn, .bottom-bar { display: none !important; }
+  .banner { display: none !important; }
+  body { background: #fff; color: #000; }
+  .step-text { font-size: 18pt; }
+}
+</style>
+</head>
+<body>
+
+<!-- Offline warning banner -->
+<div id="offline-banner" class="banner hidden" role="alert" aria-live="polite">
+  ⚠ Server offline — Fortschritt nur im Browser gespeichert
+</div>
+
+<!-- Progress bar -->
+<div class="progress-track" role="progressbar" aria-label="Gesamtfortschritt">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+<div class="progress-info" id="progress-info">0/0 · 0%</div>
+<div class="priority-bar" id="priority-bar"></div>
+
+<!-- Sidebar toggle -->
+<button class="sidebar-toggle" id="btn-sidebar" aria-label="Details anzeigen" aria-expanded="false" aria-controls="sidebar">
+  ℹ
+</button>
+
+<!-- Sidebar -->
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+<aside class="sidebar" id="sidebar" aria-hidden="true">
+  <h2>Schritt-Details</h2>
+  <dl>
+    <dt>Zeitschätzung</dt>
+    <dd id="detail-time">—</dd>
+    <dt>Werkzeuge</dt>
+    <dd id="detail-tools">—</dd>
+    <dt>Notizen</dt>
+    <dd id="detail-notes">—</dd>
+    <dt>Phase</dt>
+    <dd id="detail-phase">—</dd>
+  </dl>
+</aside>
+
+<!-- Main focus area -->
+<main class="focus-main">
+  <button class="nav-arrow nav-left" id="btn-prev" aria-label="Vorheriger Schritt">←</button>
+
+  <article class="step-card" id="step-card">
+    <div class="step-number" id="step-number">Schritt 1 von 8</div>
+    <div class="phase-badge" id="phase-badge">Vorbereitung</div>
+    <h1 class="step-text" id="step-text">Lade Aufgabe…</h1>
+    <button class="tick-btn" id="btn-tick" aria-label="Schritt als erledigt markieren">
+      <span class="tick-icon">✓</span>
+      <span class="tick-label">Erledigt</span>
+    </button>
+  </article>
+
+  <button class="nav-arrow nav-right" id="btn-next" aria-label="Nächster Schritt">→</button>
+</main>
+
+<!-- Exit to dashboard -->
+<button class="exit-btn" id="btn-exit" aria-label="Zurück zum Dashboard">✕ Dashboard</button>
+
+<!-- Bottom hints bar -->
+<footer class="bottom-bar">
+  <span class="task-title" id="task-title">BARAKA</span>
+  <span class="kb-hints">
+    <kbd>Leertaste</kbd> Erledigt · <kbd>←</kbd> <kbd>→</kbd> Navigation · <kbd>Esc</kbd> Dashboard
+  </span>
+</footer>
+
+<script>
+/**
+ * BARAKA Focus Mode — single-step tunnel UI.
+ * Communicates with focus-server.py (localhost:7842) and falls back
+ * to localStorage when the server is unreachable.
+ */
+(function() {
+  'use strict';
+
+  const API_BASE = 'http://localhost:7842';
+  const urlParams = new URLSearchParams(window.location.search);
+  const taskId = urlParams.get('task');
+
+  if (!taskId) {
+    document.getElementById('step-text').textContent =
+      'Fehler: Keine Task-ID in der URL. Füge ?task=T-001 hinzu.';
+    document.getElementById('btn-tick').disabled = true;
+    return;
+  }
+
+  // State
+  let steps = [];
+  let currentIndex = 0;
+  let serverAvailable = true;
+  let localDone = new Set(); // step indices marked done locally
+  let taskMeta = { title: taskId, priority: 'P4' };
+  const LS_KEY = 'baraka-focus-' + taskId;
+
+  // DOM refs
+  const $ = id => document.getElementById(id);
+  const els = {
+    stepText: $('step-text'),
+    stepNumber: $('step-number'),
+    phaseBadge: $('phase-badge'),
+    progressFill: $('progress-fill'),
+    progressInfo: $('progress-info'),
+    priorityBar: $('priority-bar'),
+    btnTick: $('btn-tick'),
+    btnPrev: $('btn-prev'),
+    btnNext: $('btn-next'),
+    btnExit: $('btn-exit'),
+    offlineBanner: $('offline-banner'),
+    taskTitle: $('task-title'),
+    sidebar: $('sidebar'),
+    overlay: $('overlay'),
+    btnSidebar: $('btn-sidebar'),
+    detailTime: $('detail-time'),
+    detailTools: $('detail-tools'),
+    detailNotes: $('detail-notes'),
+    detailPhase: $('detail-phase'),
+    stepCard: $('step-card'),
+  };
+
+  // ── API helpers ──────────────────────────────────────────────────────────
+
+  async function apiGet(path) {
+    try {
+      const res = await fetch(API_BASE + path, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setServerStatus(true);
+      return await res.json();
+    } catch (err) {
+      setServerStatus(false);
+      return null;
+    }
+  }
+
+  async function apiPost(path, body) {
+    try {
+      const res = await fetch(API_BASE + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setServerStatus(true);
+      return await res.json();
+    } catch (err) {
+      setServerStatus(false);
+      return null;
+    }
+  }
+
+  function setServerStatus(ok) {
+    serverAvailable = ok;
+    els.offlineBanner.classList.toggle('hidden', ok);
+  }
+
+  // ── LocalStorage ─────────────────────────────────────────────────────────
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.done)) {
+          localDone = new Set(data.done);
+        }
+      }
+    } catch (e) {
+      localDone = new Set();
+    }
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ done: Array.from(localDone) }));
+    } catch (e) {
+      // Storage might be full or disabled — ignore
+    }
+  }
+
+  // ── Rendering ────────────────────────────────────────────────────────────
+
+  function render() {
+    if (!steps.length) return;
+
+    const step = steps[currentIndex];
+    const isDone = step.done || localDone.has(step.index);
+
+    // Text & phase
+    els.stepText.textContent = step.text;
+    els.phaseBadge.textContent = step.phase;
+    els.phaseBadge.className = 'phase-badge phase-' + step.phase.toLowerCase();
+    els.stepNumber.textContent = 'Schritt ' + (currentIndex + 1) + ' von ' + steps.length;
+
+    // Progress
+    const doneCount = steps.filter(s => s.done || localDone.has(s.index)).length;
+    const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 0;
+    els.progressFill.style.width = pct + '%';
+    els.progressInfo.textContent = doneCount + '/' + steps.length + ' · ' + pct + '%';
+
+    // Tick button
+    els.btnTick.disabled = isDone;
+    els.btnTick.classList.toggle('done', isDone);
+    const tickLabel = els.btnTick.querySelector('.tick-label');
+    tickLabel.textContent = isDone ? 'Erledigt' : 'Erledigt';
+
+    // Nav buttons
+    els.btnPrev.disabled = currentIndex === 0;
+    els.btnNext.disabled = currentIndex >= steps.length - 1;
+
+    // Priority color bar width = progress
+    els.priorityBar.style.width = pct + '%';
+
+    // Sidebar details (mocked / inferred from text)
+    els.detailPhase.textContent = step.phase;
+    els.detailTime.textContent = '—'; // No explicit time in markdown yet
+    els.detailTools.textContent = inferTools(step.text);
+    els.detailNotes.textContent = '—';
+
+    // Re-trigger animation
+    els.stepCard.style.animation = 'none';
+    requestAnimationFrame(() => {
+      els.stepCard.style.animation = '';
+    });
+  }
+
+  function inferTools(text) {
+    // Simple heuristic: extract capitalized nouns that look like tools
+    const known = ['K5', 'Hochdruckreiniger', 'Schutzbrille', 'Handschuhe', 'Besen',
+                   'Wasserstrahl', 'Fugensand', 'Schlauch', 'Pistole'];
+    const found = known.filter(t => text.toLowerCase().includes(t.toLowerCase()));
+    return found.length ? found.join(', ') : 'Standard-Werkzeuge';
+  }
+
+  // ── Navigation ───────────────────────────────────────────────────────────
+
+  function goTo(index) {
+    if (index < 0 || index >= steps.length) return;
+    currentIndex = index;
+    render();
+  }
+
+  function next() { goTo(currentIndex + 1); }
+  function prev() { goTo(currentIndex - 1); }
+
+  async function tick() {
+    if (!steps.length) return;
+    const step = steps[currentIndex];
+    if (step.done || localDone.has(step.index)) return;
+
+    // Optimistic local update
+    localDone.add(step.index);
+    saveLocal();
+    render();
+
+    // Sync to server
+    const result = await apiPost('/tick', { task_id: taskId, step_index: step.index });
+    if (result && result.success) {
+      // Refresh server state
+      const refreshed = await apiGet('/task/' + taskId);
+      if (refreshed && refreshed.steps) {
+        steps = refreshed.steps;
+        taskMeta.priority = refreshed.priority || taskMeta.priority;
+        applyPriorityColor();
+      }
+      render();
+    }
+    // If server failed, localStorage already has the progress — banner shows warning
+  }
+
+  function applyPriorityColor() {
+    const p = (taskMeta.priority || 'P4').toLowerCase();
+    els.priorityBar.className = 'priority-bar priority-' + p;
+  }
+
+  // ── Sidebar ──────────────────────────────────────────────────────────────
+
+  function toggleSidebar() {
+    const open = els.sidebar.classList.toggle('open');
+    els.overlay.classList.toggle('active', open);
+    els.btnSidebar.setAttribute('aria-expanded', String(open));
+    els.sidebar.setAttribute('aria-hidden', String(!open));
+    els.overlay.setAttribute('aria-hidden', String(!open));
+  }
+
+  function closeSidebar() {
+    els.sidebar.classList.remove('open');
+    els.overlay.classList.remove('active');
+    els.btnSidebar.setAttribute('aria-expanded', 'false');
+    els.sidebar.setAttribute('aria-hidden', 'true');
+    els.overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+
+  async function init() {
+    loadLocal();
+
+    const task = await apiGet('/task/' + taskId);
+    if (task) {
+      steps = task.steps || [];
+      taskMeta.title = task.title || taskId;
+      taskMeta.priority = task.priority || 'P4';
+    } else {
+      // Attempt to reconstruct from localStorage if we have cached step texts
+      const cached = localStorage.getItem(LS_KEY + '-steps');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length) {
+            steps = parsed;
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (!steps.length) {
+      els.stepText.textContent = 'Aufgabe nicht gefunden oder Server nicht erreichbar.';
+      els.btnTick.disabled = true;
+      return;
+    }
+
+    // Cache steps for offline recovery
+    try {
+      localStorage.setItem(LS_KEY + '-steps', JSON.stringify(steps));
+    } catch (e) {}
+
+    // Determine starting step: first not done
+    const firstUndone = steps.findIndex(s => !s.done && !localDone.has(s.index));
+    currentIndex = firstUndone >= 0 ? firstUndone : Math.max(0, steps.length - 1);
+
+    els.taskTitle.textContent = taskMeta.title;
+    document.title = 'Focus · ' + taskMeta.title;
+    applyPriorityColor();
+    render();
+  }
+
+  // ── Event wiring ─────────────────────────────────────────────────────────
+
+  els.btnTick.addEventListener('click', tick);
+  els.btnPrev.addEventListener('click', prev);
+  els.btnNext.addEventListener('click', next);
+  els.btnExit.addEventListener('click', () => {
+    window.location.href = '../dashboard/dashboard.html';
+  });
+  els.btnSidebar.addEventListener('click', toggleSidebar);
+  els.overlay.addEventListener('click', closeSidebar);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    switch (e.key) {
+      case ' ':
+      case 'Spacebar':
+        e.preventDefault();
+        tick();
+        break;
+      case 'ArrowRight':
+        next();
+        break;
+      case 'ArrowLeft':
+        prev();
+        break;
+      case 'Escape':
+        if (els.sidebar.classList.contains('open')) {
+          closeSidebar();
+        } else {
+          window.location.href = '../dashboard/dashboard.html';
+        }
+        break;
+    }
+  });
+
+  // Touch / swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 60) {
+      dx > 0 ? prev() : next();
+    }
+  }, { passive: true });
+
+  // Start
+  init();
+})();
+</script>
+</body>
+</html>
