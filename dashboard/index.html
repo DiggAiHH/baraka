@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARAKA Dashboard</title>
+<style>
+:root {
+  --baraka-green: #2d6a4f;
+  --bg: #0a0a0a;
+  --surface: #161616;
+  --ink: #f2f2f0;
+  --ink-muted: #7a7a72;
+  --border: #2a2a28;
+  --radius: 12px;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f7f7f5; --surface: #fff; --ink: #1a1a18; --ink-muted: #888880; --border: #e2e2de; }
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg); color: var(--ink); padding: 24px; }
+.container { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin-bottom: 4px; }
+p.sub { color: var(--ink-muted); margin-bottom: 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+.card h2 { font-size: 1rem; margin-bottom: 12px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 8px; background: var(--baraka-green); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+.btn:hover { opacity: 0.9; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+.empty { color: var(--ink-muted); padding: 40px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>BARAKA Dashboard</h1>
+  <p class="sub">Übersicht aller Tasks, Wartungstermine und Fortschritte.</p>
+
+  <div class="actions">
+    <a href="../focus/focus.html?task=T-001" class="btn">Focus: T-001</a>
+    <a href="shopping-view.html?task=T-007" class="btn">Einkauf: T-007</a>
+    <a href="modulbuch-view.html?file=../.planning/phases/08-module-book/k5-pflasterreinigung-modulbuch.md" class="btn">Modulbuch</a>
+    <a href="../website/index.html" class="btn" style="background:#444;">Website</a>
+  </div>
+
+  <div class="card">
+    <h2>Tasks</h2>
+    <div id="tasks-container">
+      <div class="empty">Lade data.js …</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Wartung</h2>
+    <div id="maintenance-container">
+      <div class="empty">Keine Daten. Führe <code>generate-dashboard.py</code> aus.</div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js" onerror="document.getElementById('tasks-container').innerHTML='<div class=\'empty\'>data.js nicht gefunden. Führe <code>generate-dashboard.py</code> aus.</div>'"></script>
+<script>
+(function() {
+  if (typeof BARAKA_DATA === 'undefined') return;
+
+  const tasks = BARAKA_DATA.tasks || [];
+  const maint = BARAKA_DATA.maintenance || {};
+
+  // Render tasks
+  const tc = document.getElementById('tasks-container');
+  if (!tasks.length) {
+    tc.innerHTML = '<div class="empty">Keine Tasks gefunden.</div>';
+  } else {
+    let html = '<table><thead><tr><th>ID</th><th>Titel</th><th>Phase</th><th>Fortschritt</th><th>Prio</th></tr></thead><tbody>';
+    tasks.forEach(t => {
+      const pct = t.progress ? t.progress.pct : 0;
+      html += `<tr><td>${t.id}</td><td>${t.title}</td><td>${t.phase_current}</td><td>${pct}%</td><td>${t.priority}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    tc.innerHTML = html;
+  }
+
+  // Render maintenance
+  const mc = document.getElementById('maintenance-container');
+  const overdue = maint.overdue || [];
+  const upcoming = maint.upcoming_30 || [];
+  if (!overdue.length && !upcoming.length) {
+    mc.innerHTML = '<div class="empty">Keine anstehenden Wartungen.</div>';
+  } else {
+    let html = '<table><thead><tr><th>Task</th><th>Fällig</th><th>Status</th></tr></thead><tbody>';
+    overdue.forEach(o => { html += `<tr><td>${o.id} ${o.title}</td><td>${o.due}</td><td style="color:#ef4444">überfällig</td></tr>`; });
+    upcoming.forEach(u => { html += `<tr><td>${u.id} ${u.title}</td><td>${u.due}</td><td style="color:#f97316">in ${u.days_until} Tagen</td></tr>`; });
+    html += '</tbody></table>';
+    mc.innerHTML = html;
+  }
+})();
+</script>
+</body>
+</html>
